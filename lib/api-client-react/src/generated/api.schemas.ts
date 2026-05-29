@@ -85,6 +85,40 @@ export interface FormStats {
   byCategory: FormStatsByCategoryItem[];
 }
 
+export interface AppSettings {
+  orgName: string;
+  /** @nullable */
+  registrationNumber?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  contactNumber?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  logoBase64?: string | null;
+  aiModel: string;
+  username: string;
+}
+
+export interface UpdateSettingsInput {
+  orgName?: string;
+  /** @nullable */
+  registrationNumber?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  contactNumber?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  logoBase64?: string | null;
+  aiModel?: string;
+  username?: string;
+  /** @nullable */
+  password?: string | null;
+}
+
 export interface ErrorResponse {
   error: string;
 }

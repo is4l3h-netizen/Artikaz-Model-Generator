@@ -127,6 +127,48 @@ export const DeleteSavedFormParams = zod.object({
 
 
 /**
+ * @summary Get application settings
+ */
+export const GetSettingsResponse = zod.object({
+  "orgName": zod.string(),
+  "registrationNumber": zod.string().nullish(),
+  "address": zod.string().nullish(),
+  "contactNumber": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "logoBase64": zod.string().nullish(),
+  "aiModel": zod.string(),
+  "username": zod.string()
+})
+
+
+/**
+ * @summary Update application settings
+ */
+export const UpdateSettingsBody = zod.object({
+  "orgName": zod.string().optional(),
+  "registrationNumber": zod.string().nullish(),
+  "address": zod.string().nullish(),
+  "contactNumber": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "logoBase64": zod.string().nullish(),
+  "aiModel": zod.string().optional(),
+  "username": zod.string().optional(),
+  "password": zod.string().nullish()
+})
+
+export const UpdateSettingsResponse = zod.object({
+  "orgName": zod.string(),
+  "registrationNumber": zod.string().nullish(),
+  "address": zod.string().nullish(),
+  "contactNumber": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "logoBase64": zod.string().nullish(),
+  "aiModel": zod.string(),
+  "username": zod.string()
+})
+
+
+/**
  * @summary Get usage statistics for the form generator
  */
 export const GetFormStatsResponse = zod.object({

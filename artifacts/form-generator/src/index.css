@@ -113,10 +113,27 @@
   .no-print {
     display: none !important;
   }
+  aside,
+  header,
+  nav {
+    display: none !important;
+  }
   body {
     direction: rtl;
     font-family: 'Tajawal', 'Arial', sans-serif;
     background-color: white;
+  }
+  /* Reset layout so only form content is visible */
+  .min-h-screen {
+    display: block !important;
+  }
+  [class*="md:pr-72"],
+  [class*="pr-72"] {
+    padding-right: 0 !important;
+    margin-right: 0 !important;
+  }
+  main {
+    padding: 0 !important;
   }
   .page-break {
     page-break-before: always;
@@ -126,6 +143,7 @@
     print-color-adjust: exact !important;
   }
   @page {
-    margin: 2cm;
+    margin: 1.5cm;
+    size: A4;
   }
 }

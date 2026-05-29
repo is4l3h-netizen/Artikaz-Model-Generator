@@ -1,14 +1,18 @@
 import { useRoute, useLocation } from "wouter";
 import { useGetSavedForm } from "@workspace/api-client-react";
+import { useSettings } from "@/lib/SettingsContext";
 import { Button } from "@/components/ui/button";
 import { Printer, ArrowRight, Loader2 } from "lucide-react";
 
 export default function SavedFormView() {
-  const [match, params] = useRoute("/saved/:id");
+  const [, params] = useRoute("/saved/:id");
   const [, setLocation] = useLocation();
   const id = params?.id ? parseInt(params.id) : 0;
-  
-  const { data: form, isLoading, error } = useGetSavedForm(id, { query: { enabled: !!id && id > 0, queryKey: ["getSavedForm", id] } });
+  const settings = useSettings();
+
+  const { data: form, isLoading, error } = useGetSavedForm(id, {
+    query: { enabled: !!id && id > 0, queryKey: ["getSavedForm", id] }
+  });
 
   if (isLoading) {
     return (
@@ -28,39 +32,57 @@ export default function SavedFormView() {
     );
   }
 
-  const handlePrint = () => {
-    window.print();
-  };
+  const orgName = settings.orgName || form.organizationName || "جمعية ارتكاز";
 
-  const renderFormContent = () => (
-    <div className="bg-white print:shadow-none shadow-xl border border-slate-200 print:border-none mx-auto p-8 md:p-12 min-h-[1056px] w-full max-w-[794px] text-slate-900 relative">
-      {/* كليشة ارتكاز */}
-      <div className="flex justify-between items-start mb-8 text-sm">
+  const Letterhead = () => (
+    <div className="flex justify-between items-start mb-8 text-sm">
+      <div className="flex items-center gap-3">
+        {settings.logoBase64 && (
+          <img src={settings.logoBase64} alt="شعار" className="h-16 w-16 object-contain" />
+        )}
         <div className="text-right font-bold space-y-1">
-          <p className="text-xl">{form.organizationName || "جمعية ارتكاز"}</p>
-          <p className="text-slate-600 font-normal">منظمة غير ربحية - المملكة العربية السعودية</p>
-        </div>
-        <div className="text-left font-semibold space-y-1 text-slate-600">
-          <p>تاريخ الإصدار: {new Date(form.savedAt).toLocaleDateString('ar-SA')}</p>
-          <p>الرقم المرجعي: #{form.id}</p>
+          <p className="text-xl">{orgName}</p>
+          {settings.registrationNumber && (
+            <p className="text-slate-500 font-normal text-xs">رقم التسجيل: {settings.registrationNumber}</p>
+          )}
+          {settings.address && (
+            <p className="text-slate-500 font-normal text-xs">{settings.address}</p>
+          )}
         </div>
       </div>
-      
+      <div className="text-left font-semibold space-y-1 text-slate-600 text-xs">
+        <p>تاريخ الإصدار: {new Date(form.savedAt).toLocaleDateString('ar-SA')}</p>
+        <p>الرقم المرجعي: #{form.id}</p>
+        {settings.contactNumber && <p>هاتف: {settings.contactNumber}</p>}
+        {settings.email && <p>{settings.email}</p>}
+      </div>
+    </div>
+  );
+
+  const Footer = () => (
+    <div className="mt-16 pt-6 border-t-[3px] border-double border-slate-800 text-center text-xs text-slate-500 print:absolute print:bottom-8 print:left-0 print:right-0">
+      {orgName}
+      {settings.registrationNumber ? ` | س.ت: ${settings.registrationNumber}` : ""}
+      {settings.contactNumber ? ` | ${settings.contactNumber}` : ""}
+      {settings.email ? ` | ${settings.email}` : ""}
+    </div>
+  );
+
+  const renderFormContent = () => (
+    <div className="bg-white print:shadow-none shadow-xl border border-slate-200 print:border-none mx-auto p-8 md:p-12 min-h-[1056px] w-full max-w-[794px] text-slate-900 relative" id="printable-form">
+      <Letterhead />
       <div className="border-t-[3px] border-double border-slate-800 mb-10 w-full" />
 
-      {/* عنوان النموذج */}
       <h1 className="text-2xl md:text-3xl font-black text-center mb-8 text-primary">
         {form.templateName}
       </h1>
 
-      {/* المقدمة */}
       {form.introduction && (
         <div className="mb-10 text-justify leading-relaxed text-lg bg-slate-50 print:bg-transparent p-4 rounded-lg">
           {form.introduction}
         </div>
       )}
 
-      {/* الأقسام */}
       <div className="space-y-10">
         {form.sections.map((section, idx) => (
           <div key={idx} className="space-y-4">
@@ -84,8 +106,7 @@ export default function SavedFormView() {
         ))}
       </div>
 
-      {/* مساحة التوقيعات */}
-      <div className="mt-20 pt-10 border-t border-slate-200 grid grid-cols-2 gap-8 page-break-inside-avoid">
+      <div className="mt-20 pt-10 border-t border-slate-200 grid grid-cols-2 gap-8">
         <div className="text-center space-y-8">
           <p className="font-bold">المُعد</p>
           <div className="border-b border-slate-400 w-48 mx-auto" />
@@ -96,10 +117,7 @@ export default function SavedFormView() {
         </div>
       </div>
 
-      {/* تذييل الصفحة */}
-      <div className="mt-16 pt-6 border-t-[3px] border-double border-slate-800 text-center text-xs text-slate-500 print:absolute print:bottom-8 print:left-0 print:right-0 print:border-t">
-        {form.organizationName || "جمعية ارتكاز"} | السجل التجاري | www.ertikaz.org.sa
-      </div>
+      <Footer />
     </div>
   );
 
@@ -112,7 +130,7 @@ export default function SavedFormView() {
           </Button>
           <h2 className="font-bold text-lg hidden md:block">{form.templateName}</h2>
         </div>
-        <Button onClick={handlePrint} className="gap-2 bg-primary text-white" data-testid="btn-print-saved">
+        <Button onClick={() => window.print()} className="gap-2 bg-primary text-white" data-testid="btn-print-saved">
           <Printer className="w-4 h-4" />
           طباعة / تصدير PDF
         </Button>

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './appSettings';
 export * from './errorResponse';
 export * from './formCategory';
 export * from './formGenerateInput';
@@ -17,3 +18,4 @@ export * from './generatedFormSection';
 export * from './healthStatus';
 export * from './savedForm';
 export * from './saveFormInput';
+export * from './updateSettingsInput';

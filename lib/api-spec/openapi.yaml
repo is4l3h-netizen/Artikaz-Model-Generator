@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: forms
     description: Form templates and generation
+  - name: settings
+    description: Application settings
 paths:
   /healthz:
     get:
@@ -152,6 +154,43 @@ paths:
           description: Deleted successfully
         "404":
           description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get application settings
+      responses:
+        "200":
+          description: Current settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update application settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+        "400":
+          description: Bad request
           content:
             application/json:
               schema:
@@ -315,6 +354,49 @@ components:
                 type: string
               count:
                 type: integer
+
+    AppSettings:
+      type: object
+      required: [orgName, aiModel, username]
+      properties:
+        orgName:
+          type: string
+        registrationNumber:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        contactNumber:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        logoBase64:
+          type: ["string", "null"]
+        aiModel:
+          type: string
+        username:
+          type: string
+
+    UpdateSettingsInput:
+      type: object
+      properties:
+        orgName:
+          type: string
+        registrationNumber:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        contactNumber:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        logoBase64:
+          type: ["string", "null"]
+        aiModel:
+          type: string
+        username:
+          type: string
+        password:
+          type: ["string", "null"]
 
     ErrorResponse:
       type: object

@@ -1,29 +1,36 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, FileText, PlusCircle, Bookmark, Menu } from "lucide-react";
+import { LayoutDashboard, FileText, PlusCircle, Bookmark, Menu, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { useSettings } from "@/lib/SettingsContext";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
+  const { orgName, logoBase64 } = useSettings();
 
   const navigation = [
     { name: "لوحة التحكم", href: "/", icon: LayoutDashboard },
     { name: "مكتبة القوالب", href: "/templates", icon: FileText },
     { name: "توليد نموذج جديد", href: "/generate", icon: PlusCircle },
     { name: "النماذج المحفوظة", href: "/saved", icon: Bookmark },
+    { name: "الإعدادات", href: "/settings", icon: Settings },
   ];
 
   const Sidebar = () => (
     <div className="flex flex-col h-full bg-slate-900 text-white">
       <div className="p-6 flex items-center gap-3">
-        <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center font-bold text-xl">
-          ع
-        </div>
-        <div>
-          <h1 className="font-bold text-lg">جمعية ارتكاز</h1>
+        {logoBase64 ? (
+          <img src={logoBase64} alt="شعار" className="w-10 h-10 object-contain rounded-lg bg-white p-1" />
+        ) : (
+          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center font-bold text-xl shrink-0">
+            ع
+          </div>
+        )}
+        <div className="overflow-hidden">
+          <h1 className="font-bold text-lg leading-tight truncate">{orgName}</h1>
           <p className="text-xs text-slate-400">نظام إنتاج النماذج</p>
         </div>
       </div>
@@ -41,16 +48,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               )}
               data-testid={`nav-${item.href.replace("/", "") || "home"}`}
             >
-              <item.icon className="w-5 h-5" />
+              <item.icon className="w-5 h-5 shrink-0" />
               <span className="font-medium">{item.name}</span>
             </Link>
           );
         })}
       </nav>
       <div className="p-4 border-t border-slate-800">
-        <div className="text-xs text-slate-500 text-center">
-          الإصدار 1.0.0
-        </div>
+        <div className="text-xs text-slate-500 text-center">الإصدار 1.0.0</div>
       </div>
     </div>
   );
@@ -64,7 +69,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Header & Main Content */}
       <div className="flex-1 md:pr-72 flex flex-col min-h-screen">
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 sticky top-0 z-40">
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 sticky top-0 z-40 no-print">
           <div className="flex items-center gap-4">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
@@ -76,10 +81,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <Sidebar />
               </SheetContent>
             </Sheet>
-            <h2 className="text-xl font-bold text-slate-800 md:hidden">ارتكاز</h2>
+            <h2 className="text-xl font-bold text-slate-800 md:hidden">{orgName}</h2>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-600">
+          <div className="flex items-center gap-3">
+            <Link href="/settings" className="p-2 rounded-lg hover:bg-slate-100 transition-colors text-slate-500 hover:text-slate-700">
+              <Settings className="w-5 h-5" />
+            </Link>
+            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary">
               م
             </div>
           </div>

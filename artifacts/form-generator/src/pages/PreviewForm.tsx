@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { useFormContext } from "@/lib/FormContext";
+import { useSettings } from "@/lib/SettingsContext";
 import { Button } from "@/components/ui/button";
 import { useSaveForm } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -11,6 +12,7 @@ export default function PreviewForm() {
   const { generatedForm } = useFormContext();
   const { toast } = useToast();
   const saveMutation = useSaveForm();
+  const settings = useSettings();
 
   useEffect(() => {
     if (!generatedForm) {
@@ -21,9 +23,7 @@ export default function PreviewForm() {
 
   if (!generatedForm) return null;
 
-  const handlePrint = () => {
-    window.print();
-  };
+  const handlePrint = () => window.print();
 
   const handleSave = async () => {
     try {
@@ -34,50 +34,70 @@ export default function PreviewForm() {
           category: generatedForm.category,
           introduction: generatedForm.introduction,
           sections: generatedForm.sections,
-          // Organization name should ideally be passed in context, defaulting to ارتكاز for now
-          organizationName: "جمعية ارتكاز"
+          organizationName: settings.orgName,
         }
       });
-      toast({ 
-        title: "تم الحفظ بنجاح", 
+      toast({
+        title: "تم الحفظ بنجاح",
         description: "تم حفظ النموذج في قاعدة البيانات.",
         action: <CheckCircle2 className="w-5 h-5 text-green-500" />
       });
       setLocation("/saved");
-    } catch (error: any) {
-      toast({ title: "خطأ", description: error?.message || "فشل حفظ النموذج", variant: "destructive" });
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : "فشل حفظ النموذج";
+      toast({ title: "خطأ", description: msg, variant: "destructive" });
     }
   };
 
-  const renderFormContent = () => (
-    <div className="bg-white print:shadow-none shadow-xl border border-slate-200 print:border-none mx-auto p-8 md:p-12 min-h-[1056px] w-full max-w-[794px] text-slate-900 relative">
-      {/* كليشة ارتكاز */}
-      <div className="flex justify-between items-start mb-8 text-sm">
+  const Letterhead = () => (
+    <div className="flex justify-between items-start mb-8 text-sm">
+      <div className="flex items-center gap-3">
+        {settings.logoBase64 && (
+          <img src={settings.logoBase64} alt="شعار" className="h-16 w-16 object-contain" />
+        )}
         <div className="text-right font-bold space-y-1">
-          <p className="text-xl">جمعية ارتكاز</p>
-          <p className="text-slate-600 font-normal">منظمة غير ربحية - المملكة العربية السعودية</p>
-        </div>
-        <div className="text-left font-semibold space-y-1 text-slate-600">
-          <p>التاريخ: {new Date().toLocaleDateString('ar-SA')}</p>
-          <p>رقم النموذج: ____</p>
+          <p className="text-xl">{settings.orgName}</p>
+          {settings.registrationNumber && (
+            <p className="text-slate-500 font-normal text-xs">رقم التسجيل: {settings.registrationNumber}</p>
+          )}
+          {settings.address && (
+            <p className="text-slate-500 font-normal text-xs">{settings.address}</p>
+          )}
         </div>
       </div>
-      
+      <div className="text-left font-semibold space-y-1 text-slate-600 text-xs">
+        <p>التاريخ: {new Date().toLocaleDateString('ar-SA')}</p>
+        <p>رقم النموذج: ____</p>
+        {settings.contactNumber && <p>هاتف: {settings.contactNumber}</p>}
+        {settings.email && <p>{settings.email}</p>}
+      </div>
+    </div>
+  );
+
+  const Footer = () => (
+    <div className="mt-16 pt-6 border-t-[3px] border-double border-slate-800 text-center text-xs text-slate-500 print:absolute print:bottom-8 print:left-0 print:right-0">
+      {settings.orgName}
+      {settings.registrationNumber ? ` | س.ت: ${settings.registrationNumber}` : ""}
+      {settings.contactNumber ? ` | ${settings.contactNumber}` : ""}
+      {settings.email ? ` | ${settings.email}` : ""}
+    </div>
+  );
+
+  const renderFormContent = () => (
+    <div className="bg-white print:shadow-none shadow-xl border border-slate-200 print:border-none mx-auto p-8 md:p-12 min-h-[1056px] w-full max-w-[794px] text-slate-900 relative" id="printable-form">
+      <Letterhead />
       <div className="border-t-[3px] border-double border-slate-800 mb-10 w-full" />
 
-      {/* عنوان النموذج */}
       <h1 className="text-2xl md:text-3xl font-black text-center mb-8 text-primary">
         {generatedForm.templateName}
       </h1>
 
-      {/* المقدمة */}
       {generatedForm.introduction && (
         <div className="mb-10 text-justify leading-relaxed text-lg bg-slate-50 print:bg-transparent p-4 rounded-lg">
           {generatedForm.introduction}
         </div>
       )}
 
-      {/* الأقسام */}
       <div className="space-y-10">
         {generatedForm.sections.map((section, idx) => (
           <div key={idx} className="space-y-4">
@@ -101,8 +121,7 @@ export default function PreviewForm() {
         ))}
       </div>
 
-      {/* مساحة التوقيعات للنماذج */}
-      <div className="mt-20 pt-10 border-t border-slate-200 grid grid-cols-2 gap-8 page-break-inside-avoid">
+      <div className="mt-20 pt-10 border-t border-slate-200 grid grid-cols-2 gap-8">
         <div className="text-center space-y-8">
           <p className="font-bold">اسم الموظف / المُعد</p>
           <div className="border-b border-slate-400 w-48 mx-auto" />
@@ -113,10 +132,7 @@ export default function PreviewForm() {
         </div>
       </div>
 
-      {/* تذييل الصفحة */}
-      <div className="mt-16 pt-6 border-t-[3px] border-double border-slate-800 text-center text-xs text-slate-500 print:absolute print:bottom-8 print:left-0 print:right-0 print:border-t">
-        جمعية ارتكاز | السجل التجاري | www.ertikaz.org.sa
-      </div>
+      <Footer />
     </div>
   );
 
