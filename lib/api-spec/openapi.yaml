@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for Ertikaz Form Generator System
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: forms
+    description: Form templates and generation
 paths:
   /healthz:
     get:
@@ -24,6 +26,150 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /forms/templates:
+    get:
+      operationId: listFormTemplates
+      tags: [forms]
+      summary: List all form templates grouped by category
+      responses:
+        "200":
+          description: List of form template categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FormCategory"
+
+  /forms/generate:
+    post:
+      operationId: generateForm
+      tags: [forms]
+      summary: Generate form content using Gemini AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormGenerateInput"
+      responses:
+        "200":
+          description: Generated form content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedForm"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /forms/saved:
+    get:
+      operationId: listSavedForms
+      tags: [forms]
+      summary: List all saved generated forms
+      responses:
+        "200":
+          description: List of saved forms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedForm"
+
+    post:
+      operationId: saveForm
+      tags: [forms]
+      summary: Save a generated form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveFormInput"
+      responses:
+        "201":
+          description: Form saved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedForm"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /forms/saved/{id}:
+    get:
+      operationId: getSavedForm
+      tags: [forms]
+      summary: Get a saved form by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Saved form
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedForm"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      operationId: deleteSavedForm
+      tags: [forms]
+      summary: Delete a saved form
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted successfully
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /forms/stats:
+    get:
+      operationId: getFormStats
+      tags: [forms]
+      summary: Get usage statistics for the form generator
+      responses:
+        "200":
+          description: Form generation statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +180,145 @@ components:
       required:
         - status
 
+    FormTemplate:
+      type: object
+      required: [id, name, category]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: ["string", "null"]
+
+    FormCategory:
+      type: object
+      required: [id, name, templates]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        templates:
+          type: array
+          items:
+            $ref: "#/components/schemas/FormTemplate"
+
+    FormGenerateInput:
+      type: object
+      required: [templateId]
+      properties:
+        templateId:
+          type: string
+          description: ID of the form template to generate
+        organizationName:
+          type: string
+          description: Name of the organization (defaults to ارتكاز)
+          default: "جمعية ارتكاز"
+        additionalContext:
+          type: ["string", "null"]
+          description: Additional context or data to include in the form
+
+    GeneratedFormSection:
+      type: object
+      required: [title, content]
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        fields:
+          type: array
+          items:
+            type: string
+
+    GeneratedForm:
+      type: object
+      required: [templateId, templateName, category, sections, generatedAt]
+      properties:
+        templateId:
+          type: string
+        templateName:
+          type: string
+        category:
+          type: string
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeneratedFormSection"
+        introduction:
+          type: ["string", "null"]
+        generatedAt:
+          type: string
+          format: date-time
+
+    SaveFormInput:
+      type: object
+      required: [templateId, templateName, category, sections]
+      properties:
+        templateId:
+          type: string
+        templateName:
+          type: string
+        category:
+          type: string
+        organizationName:
+          type: string
+        introduction:
+          type: ["string", "null"]
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeneratedFormSection"
+
+    SavedForm:
+      type: object
+      required: [id, templateId, templateName, category, sections, savedAt]
+      properties:
+        id:
+          type: integer
+        templateId:
+          type: string
+        templateName:
+          type: string
+        category:
+          type: string
+        organizationName:
+          type: ["string", "null"]
+        introduction:
+          type: ["string", "null"]
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeneratedFormSection"
+        savedAt:
+          type: string
+          format: date-time
+
+    FormStats:
+      type: object
+      required: [totalSaved, totalTemplates, byCategory]
+      properties:
+        totalSaved:
+          type: integer
+        totalTemplates:
+          type: integer
+        byCategory:
+          type: array
+          items:
+            type: object
+            required: [category, count]
+            properties:
+              category:
+                type: string
+              count:
+                type: integer
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
