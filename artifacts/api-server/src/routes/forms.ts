@@ -150,21 +150,19 @@ router.get("/forms/stats", async (req, res) => {
     .select({ count: count() })
     .from(savedFormsTable);
 
-  const byCategory = await db
-    .select({
-      category: savedFormsTable.category,
-      count: count(),
-    })
-    .from(savedFormsTable)
-    .groupBy(savedFormsTable.category);
+  const categoryMap = new Map<string, number>();
+  for (const template of ALL_TEMPLATES) {
+    categoryMap.set(template.category, (categoryMap.get(template.category) ?? 0) + 1);
+  }
+  const byCategory = Array.from(categoryMap.entries()).map(([category, count]) => ({
+    category,
+    count,
+  }));
 
   res.json({
     totalSaved: Number(totalSaved[0]?.count ?? 0),
     totalTemplates: ALL_TEMPLATES.length,
-    byCategory: byCategory.map(r => ({
-      category: r.category,
-      count: Number(r.count),
-    })),
+    byCategory,
   });
 });
 
