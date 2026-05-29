@@ -154,6 +154,17 @@ export const DeleteSavedFormParams = zod.object({
 /**
  * @summary Get application settings
  */
+export const getSettingsResponseAiTemperatureMin = 0;
+export const getSettingsResponseAiTemperatureMax = 2;
+
+export const getSettingsResponseAiMaxTokensMin = 1000;
+export const getSettingsResponseAiMaxTokensMax = 65536;
+
+export const getSettingsResponseAiTopPMin = 0;
+export const getSettingsResponseAiTopPMax = 1;
+
+
+
 export const GetSettingsResponse = zod.object({
   "orgName": zod.string(),
   "registrationNumber": zod.string().nullish(),
@@ -162,6 +173,10 @@ export const GetSettingsResponse = zod.object({
   "email": zod.string().nullish(),
   "logoBase64": zod.string().nullish(),
   "aiModel": zod.string(),
+  "aiTemperature": zod.number().min(getSettingsResponseAiTemperatureMin).max(getSettingsResponseAiTemperatureMax).describe('درجة الإبداع (0=محدد، 2=إبداعي جداً)'),
+  "aiMaxTokens": zod.number().min(getSettingsResponseAiMaxTokensMin).max(getSettingsResponseAiMaxTokensMax).describe('الحد الأقصى لعدد الرموز في الرد'),
+  "aiTopP": zod.number().min(getSettingsResponseAiTopPMin).max(getSettingsResponseAiTopPMax).describe('Top-P للتنويع الاحتمالي'),
+  "aiApiKey": zod.string().nullish().describe('مفتاح Gemini API المخصص (اختياري)'),
   "username": zod.string()
 })
 
@@ -169,6 +184,17 @@ export const GetSettingsResponse = zod.object({
 /**
  * @summary Update application settings
  */
+export const updateSettingsBodyAiTemperatureMin = 0;
+export const updateSettingsBodyAiTemperatureMax = 2;
+
+export const updateSettingsBodyAiMaxTokensMin = 1000;
+export const updateSettingsBodyAiMaxTokensMax = 65536;
+
+export const updateSettingsBodyAiTopPMin = 0;
+export const updateSettingsBodyAiTopPMax = 1;
+
+
+
 export const UpdateSettingsBody = zod.object({
   "orgName": zod.string().optional(),
   "registrationNumber": zod.string().nullish(),
@@ -177,9 +203,24 @@ export const UpdateSettingsBody = zod.object({
   "email": zod.string().nullish(),
   "logoBase64": zod.string().nullish(),
   "aiModel": zod.string().optional(),
+  "aiTemperature": zod.number().min(updateSettingsBodyAiTemperatureMin).max(updateSettingsBodyAiTemperatureMax).optional(),
+  "aiMaxTokens": zod.number().min(updateSettingsBodyAiMaxTokensMin).max(updateSettingsBodyAiMaxTokensMax).optional(),
+  "aiTopP": zod.number().min(updateSettingsBodyAiTopPMin).max(updateSettingsBodyAiTopPMax).optional(),
+  "aiApiKey": zod.string().nullish(),
   "username": zod.string().optional(),
   "password": zod.string().nullish()
 })
+
+export const updateSettingsResponseAiTemperatureMin = 0;
+export const updateSettingsResponseAiTemperatureMax = 2;
+
+export const updateSettingsResponseAiMaxTokensMin = 1000;
+export const updateSettingsResponseAiMaxTokensMax = 65536;
+
+export const updateSettingsResponseAiTopPMin = 0;
+export const updateSettingsResponseAiTopPMax = 1;
+
+
 
 export const UpdateSettingsResponse = zod.object({
   "orgName": zod.string(),
@@ -189,6 +230,10 @@ export const UpdateSettingsResponse = zod.object({
   "email": zod.string().nullish(),
   "logoBase64": zod.string().nullish(),
   "aiModel": zod.string(),
+  "aiTemperature": zod.number().min(updateSettingsResponseAiTemperatureMin).max(updateSettingsResponseAiTemperatureMax).describe('درجة الإبداع (0=محدد، 2=إبداعي جداً)'),
+  "aiMaxTokens": zod.number().min(updateSettingsResponseAiMaxTokensMin).max(updateSettingsResponseAiMaxTokensMax).describe('الحد الأقصى لعدد الرموز في الرد'),
+  "aiTopP": zod.number().min(updateSettingsResponseAiTopPMin).max(updateSettingsResponseAiTopPMax).describe('Top-P للتنويع الاحتمالي'),
+  "aiApiKey": zod.string().nullish().describe('مفتاح Gemini API المخصص (اختياري)'),
   "username": zod.string()
 })
 

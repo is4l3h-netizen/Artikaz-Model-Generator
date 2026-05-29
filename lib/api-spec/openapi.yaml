@@ -410,7 +410,7 @@ components:
 
     AppSettings:
       type: object
-      required: [orgName, aiModel, username]
+      required: [orgName, aiModel, username, aiTemperature, aiMaxTokens, aiTopP]
       properties:
         orgName:
           type: string
@@ -426,6 +426,24 @@ components:
           type: ["string", "null"]
         aiModel:
           type: string
+        aiTemperature:
+          type: number
+          minimum: 0
+          maximum: 2
+          description: درجة الإبداع (0=محدد، 2=إبداعي جداً)
+        aiMaxTokens:
+          type: integer
+          minimum: 1000
+          maximum: 65536
+          description: الحد الأقصى لعدد الرموز في الرد
+        aiTopP:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Top-P للتنويع الاحتمالي
+        aiApiKey:
+          type: ["string", "null"]
+          description: مفتاح Gemini API المخصص (اختياري)
         username:
           type: string
 
@@ -446,6 +464,20 @@ components:
           type: ["string", "null"]
         aiModel:
           type: string
+        aiTemperature:
+          type: number
+          minimum: 0
+          maximum: 2
+        aiMaxTokens:
+          type: integer
+          minimum: 1000
+          maximum: 65536
+        aiTopP:
+          type: number
+          minimum: 0
+          maximum: 1
+        aiApiKey:
+          type: ["string", "null"]
         username:
           type: string
         password:

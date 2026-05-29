@@ -2,7 +2,8 @@ import { Router } from "express";
 import { db, savedFormsTable } from "@workspace/db";
 import { eq, desc, count, sql } from "drizzle-orm";
 import { FORM_CATEGORIES, ALL_TEMPLATES, getTemplateById } from "../lib/formTemplates";
-import { generateFormWithGemini, generateFreeFormWithGemini } from "../lib/gemini";
+import { generateFormWithGemini, generateFreeFormWithGemini, GeminiConfig } from "../lib/gemini";
+import { getOrCreateSettings } from "./settings";
 import {
   GenerateFormBody,
   GenerateFreeFormBody,
@@ -12,6 +13,17 @@ import {
 } from "@workspace/api-zod";
 
 const router = Router();
+
+async function getGeminiConfig(): Promise<GeminiConfig> {
+  const s = await getOrCreateSettings();
+  return {
+    model: s.aiModel,
+    temperature: s.aiTemperature,
+    maxOutputTokens: s.aiMaxTokens,
+    topP: s.aiTopP,
+    apiKey: s.aiApiKey ?? undefined,
+  };
+}
 
 // GET /api/forms/templates
 router.get("/forms/templates", (req, res) => {
@@ -37,11 +49,13 @@ router.post("/forms/generate", async (req, res) => {
   const orgName = organizationName ?? "جمعية ارتكاز";
 
   try {
+    const config = await getGeminiConfig();
     const generated = await generateFormWithGemini(
       template.name,
       template.category,
       orgName,
-      additionalContext ?? null
+      additionalContext ?? null,
+      config
     );
 
     res.json({
@@ -71,12 +85,14 @@ router.post("/forms/generate-free", async (req, res) => {
   const orgName = organizationName ?? "جمعية ارتكاز";
 
   try {
+    const config = await getGeminiConfig();
     const generated = await generateFreeFormWithGemini(
       formTitle,
       formPurpose,
       orgName,
       suggestedSections ?? undefined,
-      additionalContext ?? null
+      additionalContext ?? null,
+      config
     );
 
     res.json({

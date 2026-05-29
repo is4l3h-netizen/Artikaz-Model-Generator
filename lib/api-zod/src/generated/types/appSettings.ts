@@ -19,5 +19,28 @@ export interface AppSettings {
   /** @nullable */
   logoBase64?: string | null;
   aiModel: string;
+  /**
+     * درجة الإبداع (0=محدد، 2=إبداعي جداً)
+     * @minimum 0
+     * @maximum 2
+     */
+  aiTemperature: number;
+  /**
+     * الحد الأقصى لعدد الرموز في الرد
+     * @minimum 1000
+     * @maximum 65536
+     */
+  aiMaxTokens: number;
+  /**
+     * Top-P للتنويع الاحتمالي
+     * @minimum 0
+     * @maximum 1
+     */
+  aiTopP: number;
+  /**
+     * مفتاح Gemini API المخصص (اختياري)
+     * @nullable
+     */
+  aiApiKey?: string | null;
   username: string;
 }

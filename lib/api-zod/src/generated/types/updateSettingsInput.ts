@@ -19,6 +19,23 @@ export interface UpdateSettingsInput {
   /** @nullable */
   logoBase64?: string | null;
   aiModel?: string;
+  /**
+     * @minimum 0
+     * @maximum 2
+     */
+  aiTemperature?: number;
+  /**
+     * @minimum 1000
+     * @maximum 65536
+     */
+  aiMaxTokens?: number;
+  /**
+     * @minimum 0
+     * @maximum 1
+     */
+  aiTopP?: number;
+  /** @nullable */
+  aiApiKey?: string | null;
   username?: string;
   /** @nullable */
   password?: string | null;
