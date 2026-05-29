@@ -5,6 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { FormProvider } from "@/lib/FormContext";
 import { SettingsProvider } from "@/lib/SettingsContext";
+import { AuthProvider, useAuth } from "@/lib/AuthContext";
+import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 
 import Dashboard from "@/pages/Dashboard";
@@ -34,19 +36,41 @@ function Router() {
   );
 }
 
+function AuthGate() {
+  const { user, isLoading, login, loginError } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Login onLogin={login} error={loginError} isLoading={isLoading} />;
+  }
+
+  return (
+    <SettingsProvider>
+      <FormProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Router />
+        </WouterRouter>
+      </FormProvider>
+    </SettingsProvider>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <SettingsProvider>
-        <FormProvider>
-          <TooltipProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
-            </WouterRouter>
-            <Toaster />
-          </TooltipProvider>
-        </FormProvider>
-      </SettingsProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <AuthGate />
+          <Toaster />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

@@ -1,15 +1,17 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, FileText, PlusCircle, Bookmark, Menu, Settings } from "lucide-react";
+import { LayoutDashboard, FileText, PlusCircle, Bookmark, Menu, Settings, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useSettings } from "@/lib/SettingsContext";
+import { useAuth } from "@/lib/AuthContext";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
   const { orgName, logoBase64 } = useSettings();
+  const { user, logout } = useAuth();
 
   const navigation = [
     { name: "لوحة التحكم", href: "/", icon: LayoutDashboard },
@@ -54,7 +56,24 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           );
         })}
       </nav>
-      <div className="p-4 border-t border-slate-800">
+      <div className="p-4 border-t border-slate-800 space-y-3">
+        {user && (
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 overflow-hidden">
+              <div className="w-7 h-7 rounded-full bg-primary/30 flex items-center justify-center text-primary font-bold text-sm shrink-0">
+                {user.username[0]?.toUpperCase()}
+              </div>
+              <span className="text-slate-300 text-sm truncate">{user.username}</span>
+            </div>
+            <button
+              onClick={() => { void logout(); }}
+              className="text-slate-400 hover:text-red-400 transition-colors p-1 rounded"
+              title="تسجيل الخروج"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        )}
         <div className="text-xs text-slate-500 text-center">الإصدار 1.0.0</div>
       </div>
     </div>

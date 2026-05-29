@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db, settingsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 import { UpdateSettingsBody } from "@workspace/api-zod";
 
 const router = Router();
@@ -66,7 +67,7 @@ router.put("/settings", async (req, res) => {
   }
   if (d.username !== undefined) updateData.username = d.username;
   if (d.password !== undefined && d.password !== null && d.password !== "") {
-    updateData.password = d.password;
+    updateData.password = await bcrypt.hash(d.password, 10);
   }
 
   const [updated] = await db
