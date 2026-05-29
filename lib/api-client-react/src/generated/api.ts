@@ -25,6 +25,7 @@ import type {
   FormCategory,
   FormGenerateInput,
   FormStats,
+  FreeFormInput,
   GeneratedForm,
   HealthStatus,
   SaveFormInput,
@@ -268,6 +269,77 @@ export const useGenerateForm = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getGenerateFormMutationOptions(options));
+    }
+
+export const getGenerateFreeFormUrl = () => {
+
+
+
+
+  return `/api/forms/generate-free`
+}
+
+/**
+ * @summary Generate a custom free-form document using AI
+ */
+export const generateFreeForm = async (freeFormInput: FreeFormInput, options?: RequestInit): Promise<GeneratedForm> => {
+
+  return customFetch<GeneratedForm>(getGenerateFreeFormUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      freeFormInput,)
+  }
+);}
+
+
+
+
+export const getGenerateFreeFormMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateFreeForm>>, TError,{data: BodyType<FreeFormInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateFreeForm>>, TError,{data: BodyType<FreeFormInput>}, TContext> => {
+
+const mutationKey = ['generateFreeForm'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateFreeForm>>, {data: BodyType<FreeFormInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateFreeForm(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateFreeFormMutationResult = NonNullable<Awaited<ReturnType<typeof generateFreeForm>>>
+    export type GenerateFreeFormMutationBody = BodyType<FreeFormInput>
+    export type GenerateFreeFormMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Generate a custom free-form document using AI
+ */
+export const useGenerateFreeForm = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateFreeForm>>, TError,{data: BodyType<FreeFormInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateFreeForm>>,
+        TError,
+        {data: BodyType<FreeFormInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateFreeFormMutationOptions(options));
     }
 
 export const getListSavedFormsUrl = () => {

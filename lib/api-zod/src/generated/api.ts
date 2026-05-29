@@ -59,6 +59,31 @@ export const GenerateFormResponse = zod.object({
 
 
 /**
+ * @summary Generate a custom free-form document using AI
+ */
+export const GenerateFreeFormBody = zod.object({
+  "formTitle": zod.string().describe('عنوان النموذج المطلوب'),
+  "formPurpose": zod.string().describe('الغرض من النموذج واستخدامه'),
+  "suggestedSections": zod.array(zod.string()).optional().describe('أقسام مقترحة يريد المستخدم تضمينها'),
+  "organizationName": zod.string().optional().describe('اسم الجمعية'),
+  "additionalContext": zod.string().nullish().describe('أي تفاصيل إضافية')
+})
+
+export const GenerateFreeFormResponse = zod.object({
+  "templateId": zod.string(),
+  "templateName": zod.string(),
+  "category": zod.string(),
+  "sections": zod.array(zod.object({
+  "title": zod.string(),
+  "content": zod.string(),
+  "fields": zod.array(zod.string()).optional()
+})),
+  "introduction": zod.string().nullish(),
+  "generatedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary List all saved generated forms
  */
 export const ListSavedFormsResponseItem = zod.object({

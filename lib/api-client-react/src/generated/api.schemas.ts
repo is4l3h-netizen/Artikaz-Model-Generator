@@ -85,6 +85,22 @@ export interface FormStats {
   byCategory: FormStatsByCategoryItem[];
 }
 
+export interface FreeFormInput {
+  /** عنوان النموذج المطلوب */
+  formTitle: string;
+  /** الغرض من النموذج واستخدامه */
+  formPurpose: string;
+  /** أقسام مقترحة يريد المستخدم تضمينها */
+  suggestedSections?: string[];
+  /** اسم الجمعية */
+  organizationName?: string;
+  /**
+     * أي تفاصيل إضافية
+     * @nullable
+     */
+  additionalContext?: string | null;
+}
+
 export interface AppSettings {
   orgName: string;
   /** @nullable */

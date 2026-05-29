@@ -13,6 +13,7 @@ export * from './formGenerateInput';
 export * from './formStats';
 export * from './formStatsByCategoryItem';
 export * from './formTemplate';
+export * from './freeFormInput';
 export * from './generatedForm';
 export * from './generatedFormSection';
 export * from './healthStatus';

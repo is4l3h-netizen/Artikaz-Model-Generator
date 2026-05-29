@@ -75,6 +75,37 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /forms/generate-free:
+    post:
+      operationId: generateFreeForm
+      tags: [forms]
+      summary: Generate a custom free-form document using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FreeFormInput"
+      responses:
+        "200":
+          description: Generated form content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedForm"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /forms/saved:
     get:
       operationId: listSavedForms
@@ -354,6 +385,28 @@ components:
                 type: string
               count:
                 type: integer
+
+    FreeFormInput:
+      type: object
+      required: [formTitle, formPurpose]
+      properties:
+        formTitle:
+          type: string
+          description: عنوان النموذج المطلوب
+        formPurpose:
+          type: string
+          description: الغرض من النموذج واستخدامه
+        suggestedSections:
+          type: array
+          items:
+            type: string
+          description: أقسام مقترحة يريد المستخدم تضمينها
+        organizationName:
+          type: string
+          description: اسم الجمعية
+        additionalContext:
+          type: ["string", "null"]
+          description: أي تفاصيل إضافية
 
     AppSettings:
       type: object

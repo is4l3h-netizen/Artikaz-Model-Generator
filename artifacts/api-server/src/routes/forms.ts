@@ -2,9 +2,10 @@ import { Router } from "express";
 import { db, savedFormsTable } from "@workspace/db";
 import { eq, desc, count, sql } from "drizzle-orm";
 import { FORM_CATEGORIES, ALL_TEMPLATES, getTemplateById } from "../lib/formTemplates";
-import { generateFormWithGemini } from "../lib/gemini";
+import { generateFormWithGemini, generateFreeFormWithGemini } from "../lib/gemini";
 import {
   GenerateFormBody,
+  GenerateFreeFormBody,
   SaveFormBody,
   GetSavedFormParams,
   DeleteSavedFormParams,
@@ -53,6 +54,41 @@ router.post("/forms/generate", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Failed to generate form");
+    const message = err instanceof Error ? err.message : "Unknown error";
+    res.status(500).json({ error: `Failed to generate form: ${message}` });
+  }
+});
+
+// POST /api/forms/generate-free
+router.post("/forms/generate-free", async (req, res) => {
+  const parsed = GenerateFreeFormBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid request body" });
+    return;
+  }
+
+  const { formTitle, formPurpose, organizationName, suggestedSections, additionalContext } = parsed.data;
+  const orgName = organizationName ?? "جمعية ارتكاز";
+
+  try {
+    const generated = await generateFreeFormWithGemini(
+      formTitle,
+      formPurpose,
+      orgName,
+      suggestedSections ?? undefined,
+      additionalContext ?? null
+    );
+
+    res.json({
+      templateId: "free-form",
+      templateName: formTitle,
+      category: "نموذج حر",
+      sections: generated.sections,
+      introduction: generated.introduction,
+      generatedAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    req.log.error({ err }, "Failed to generate free form");
     const message = err instanceof Error ? err.message : "Unknown error";
     res.status(500).json({ error: `Failed to generate form: ${message}` });
   }
